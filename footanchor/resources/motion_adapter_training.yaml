@@ -1,0 +1,29 @@
+# MotionAdapter release recipe for 16-frame windows with two warm-up frames.
+seed: 0
+data_seed: 0
+max_steps: 60000
+max_epochs: 100
+batch_size: 6
+validation_batch_size: 8
+workers: 8
+validation_windows: 300
+validate_every: 2000
+save_every: 2000
+summary_every: 50
+save_best_from: 5000
+decoder_learning_rate: 0.0001
+head_learning_rate: 0.00001
+backbone_learning_rate: 0.000005
+weight_decay: 0.01
+warmup_steps: 3000
+lr_milestones: [40000, 50000]
+lr_decay: 0.5
+gradient_clip: 1.0
+smpl_beta_weight: 0.001
+loss_weights:
+  KPT2D: 5.0
+  KPT3D: 5.0
+  SMPL_PLUS: 1.0
+  V3D: 1.0
+  ACTION_RATE_L2: 10.0
+  BETA_T: 10.0
