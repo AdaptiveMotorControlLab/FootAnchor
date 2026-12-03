@@ -81,5 +81,5 @@ For a fresh repeat of a run, execute its archived command with `bash /path/to/ru
 Export the final 60,000-step checkpoint into the inference format with the package command.
 
 ```bash
-footanchor export-weights /path/to/run/checkpoint.pth.tar models/motion_adapter_60k_retrained.pth
+footanchor export-weights /path/to/run/checkpoint.pth.tar models/HMR_MotionAdapter_60k_retrained.pth
 ```
