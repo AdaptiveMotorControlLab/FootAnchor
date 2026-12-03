@@ -78,7 +78,7 @@ Resume into a fresh output folder with the same prepared data and training batch
 
 For a fresh repeat of a run, execute its archived command with `bash /path/to/run/command.sh`. It uses the recorded input paths, settings, and source snapshot and creates its own output folder.
 
-Export the final 60,000-step checkpoint into the inference format with the package command.
+Export a training checkpoint, such as the final `checkpoint.pth.tar` or the best-validation `checkpoint_best.pth.tar`, into the inference format with the package command.
 
 ```bash
 footanchor export-weights /path/to/run/checkpoint.pth.tar models/HMR_MotionAdapter_60k_retrained.pth
