@@ -1,14 +1,10 @@
 include docs/INSTALL.md
-include data/pretrain/cascade_mask_rcnn_vitdet_h_75ep.py
-recursive-include configs *.yaml
 recursive-include demo *.py
 include demo/run_demo.sh demo/view_demo.sh
 include demo/README.md
 prune demo/runs
 include training/train_HMR.sh training/README.md
 prune training/runs
-recursive-include evaluation *.py
 include evaluation/*.sh evaluation/README.md
 prune evaluation/runs
 prune results/emdb2_results
-recursive-include tools *.py

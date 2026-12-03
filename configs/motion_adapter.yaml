@@ -1,6 +1,0 @@
-# Matched settings for the released 60,000-step MotionAdapter checkpoint.
-checkpoint_step: 60000
-decoder:
-  num_layers: 3
-  state_dim: 128
-  motion_heads: 4
