@@ -2,7 +2,9 @@
 
 ## Hardware and system software
 
-Use Linux, one NVIDIA GPU, a CUDA 12.4 toolkit, and GCC 11–13 for CUDA extensions. The reference environment uses Python 3.11.5, PyTorch 2.5.1 with CUDA 12.4, and an NVIDIA driver in the 550 series or newer. Set `CUDA_HOME` to the toolkit directory if `nvcc` is outside the default path.
+Use Linux and one NVIDIA GPU. The build steps below compile CUDA extensions, so you also need a CUDA toolkit with `nvcc` matching the PyTorch build (12.4). Set `CUDA_HOME` to the toolkit directory if `nvcc` is not on your `PATH`.
+
+Tested on Ubuntu 22.04 with CUDA 12.4.1 and GCC 11.4.
 
 The default SLAM configuration is intended for GPUs with at least 48 GB of memory. For short clips on a 24 GB GPU, use `--slam-preset 24gb`, which allocates 256 keyframe slots. The Viser viewer runs on CPU.
 
