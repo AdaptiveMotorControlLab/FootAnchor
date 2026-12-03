@@ -1,5 +1,4 @@
-# Matched settings for the released 60,000-step MotionAdapter checkpoint.
-checkpoint_step: 60000
+# MotionAdapter architecture, shared by training and inference.
 decoder:
   num_layers: 3
   state_dim: 128
