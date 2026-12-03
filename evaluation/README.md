@@ -66,7 +66,7 @@ Use the matching saved predictions and raw cameras to reproduce a reported resul
 
 ## Run folders
 
-The launchers use fresh folders under `evaluation/runs/frames_MMDD/` or `evaluation/runs/saved_MMDD/`. Pass `--run-root` to change this parent. The script headers contain editable defaults for repeated runs.
+Frame runs use `evaluation/runs/emdb2_online_YYYY-MM-DD_HHMMSS/`. If runs start in the same second, later runs add a counter before the timestamp, starting at `2`. Saved-input runs use `evaluation/runs/saved_MMDD/`. Pass `--run-root` to change the parent directory. The script headers contain editable defaults for repeated runs.
 
 - Frame runs write predictions under `output/human/`, `output/raw_global_pose/`, and `output/final_global_pose/`. `output/benchmark.json` lists processed sequences and frame counts. Scored runs also write `output/evaluation/global_pose.json`.
 - Saved-input runs write `output/global_pose.json`. Raw replay also writes `output/final_global_pose/`.

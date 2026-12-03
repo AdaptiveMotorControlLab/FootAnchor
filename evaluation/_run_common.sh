@@ -69,7 +69,18 @@ option_value() {
 
 create_run_dir() {
     local root="$1" family="$2" name="$3" day timestamp
-    read -r day timestamp < <(date '+%m%d %Y-%m-%d_%H%M%S')
+    read -r day timestamp < <(date '+%m%d %Y-%m-%d_%H%M%S') || return
+    if [[ "$family" == frames ]]; then
+        mkdir -p -- "$root" || return
+        local run_dir="${root}/${name}_${timestamp}" run_number=1
+        while ! mkdir -m 700 -- "$run_dir" 2>/dev/null; do
+            [[ -e "$run_dir" || -L "$run_dir" ]] || fail "Could not create run directory: $run_dir"
+            run_number=$((run_number + 1))
+            run_dir="${root}/${name}_${run_number}_${timestamp}"
+        done
+        printf '%s\n' "$run_dir"
+        return
+    fi
     family="${root}/${family}_${day}"
     mkdir -p -- "$family" || return
     mktemp -d --suffix="_$timestamp" -- "$family/${name}_XXXXXX"
