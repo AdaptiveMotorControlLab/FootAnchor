@@ -32,8 +32,6 @@ python -m pip install --no-build-isolation \
 
 The `runtime` extra installs the Python dependencies. Build the native vision libraries below for video inference.
 
-The [PyTorch version archive](https://pytorch.org/get-started/previous-versions/#v251) provides the wheel matrix. Keep NumPy and OpenCV paired at the versions in `requirements.txt`.
-
 ## Build MASt3R-SLAM and install the vision libraries
 
 Use the following [MASt3R-SLAM fork](https://github.com/Tsukasane/MASt3R-SLAM/tree/d24d80cb5cf1ae98265669748dede8db75f0c349) revision. Build the extensions with the GPU visible.
@@ -62,7 +60,7 @@ Paths below are relative to your asset directory. The wheel contains the model a
 
 | Component | File or location | Source |
 | --- | --- | --- |
-| MotionAdapter | `models/motion_adapter_60k.pth`, with the matching configuration supplied by the package | Use the supplied 60,000-step inference checkpoint. If you already have the original training checkpoint, `footanchor export-weights /path/to/checkpoint.pth.tar /path/to/assets/models/motion_adapter_60k.pth` can extract its inference state. |
+| MotionAdapter | `models/HMR_MotionAdapter_60k.pth`, with the matching configuration supplied by the package | Use the supplied 60,000-step inference checkpoint. |
 | ViTDet-H | `model_final_f05665.pkl` in the Detectron2 cache, plus the detector config supplied with the code | [Detectron2 ViTDet](https://github.com/facebookresearch/detectron2/tree/main/projects/ViTDet). The first run can populate the cache. |
 | SAM ViT-H | `data/pretrain/sam_vit_h_4b8939.pth` | [Segment Anything checkpoints](https://github.com/facebookresearch/segment-anything#model-checkpoints). |
 | MoGe-v2 ViT-L | `data/pretrain/mogev2_model.pt` | [MoGe-v2 ViT-L model](https://huggingface.co/Ruicheng/moge-2-vitl-normal). Save the upstream `model.pt` under this local name. |
@@ -72,7 +70,7 @@ Paths below are relative to your asset directory. The wheel contains the model a
 
 Set `FOOTANCHOR_ASSETS=/path/to/assets` to use the same asset directory for the demo, viewer and evaluation. For a wheel install, paths default to the current directory when this variable is unset. A source checkout defaults to its root. The demo also accepts `--assets-root` and individual checkpoint paths. See `footanchor demo --help`. Pass `--smpl-root` to the viewer or evaluator to use a separate SMPL directory.
 
-On a machine with multiple GPUs, set `CUDA_VISIBLE_DEVICES` before launching the demo. MASt3R retrieval uses the first visible GPU, which PyTorch sees as `cuda:0`.
+On a machine with multiple GPUs, set `CUDA_VISIBLE_DEVICES` before launching the demo.
 
 For EMDB-2 evaluation, also place `SMPL_MALE.pkl` and `SMPL_FEMALE.pkl` from [SMPL](https://smpl.is.tue.mpg.de/) alongside the neutral model. Obtain the annotations from [EMDB](https://eth-ait.github.io/emdb/) and pass the local directory via `--emdb-root`.
 
@@ -98,4 +96,4 @@ print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))
 PY
 ```
 
-Run the [demo](../README.md#run-a-video) and open the finished run in the viewer. Check that the human file and final camera trajectory contain one row per processed frame.
+Run the [demo](../README.md#run-a-video) and open the finished run in the viewer.
