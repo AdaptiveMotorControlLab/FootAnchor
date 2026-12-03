@@ -14,7 +14,7 @@ from .assets import checkout_root, default_assets_root
 
 RESOURCES = Path(__file__).resolve().with_name("resources")
 SLAM_PRESETS = {"standard": "base.yaml", "24gb": "base_4090.yaml"}
-MOTION_WEIGHTS = Path("models/motion_adapter_60k.pth")
+MOTION_WEIGHTS = Path("models/HMR_MotionAdapter_60k.pth")
 DEFAULT_DETECTOR = (
     "https://dl.fbaipublicfiles.com/detectron2/ViTDet/COCO/"
     "cascade_mask_rcnn_vitdet_h/f328730692/model_final_f05665.pkl"
