@@ -2,7 +2,7 @@
 
 ## Hardware and system software
 
-Use Linux and one NVIDIA GPU. The build steps below compile CUDA extensions, so you also need a CUDA toolkit with `nvcc` matching the PyTorch build (12.4). Set `CUDA_HOME` to the toolkit directory if `nvcc` is not on your `PATH`.
+Use Linux and one NVIDIA GPU. The build steps below compile CUDA extensions, so you also need a CUDA toolkit with `nvcc` matching the PyTorch build (12.4). If `nvcc` is not on your `PATH`, set `CUDA_HOME` to the directory above its `bin/` folder, for example `/usr/local/cuda-12.4` for `/usr/local/cuda-12.4/bin/nvcc`.
 
 Tested on Ubuntu 22.04 with CUDA 12.4.1 and GCC 11.4.
 
