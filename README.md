@@ -83,7 +83,7 @@ Each camera row is `scale tx ty tz qx qy qz qw`. A camera-frame point `p` is pla
 
 ### Dataset setup
 
-Training uses prepared crops and annotation archives of 3DPW, Human3.6M, and BEDLAM, and evaluation uses EMDB-2. The original data are available from [3DPW](https://virtualhumans.mpi-inf.mpg.de/3DPW/), [Human3.6M](http://vision.imar.ro/human3.6m/description.php), [BEDLAM](https://bedlam.is.tue.mpg.de/), and [EMDB](https://eth-ait.github.io/emdb/). Organize the prepared data as follows.
+Training uses prepared crops and annotation archives of 3DPW, Human3.6M, and BEDLAM. The original data are available from [3DPW](https://virtualhumans.mpi-inf.mpg.de/3DPW/), [Human3.6M](http://vision.imar.ro/human3.6m/description.php), [BEDLAM](https://bedlam.is.tue.mpg.de/), and [EMDB](https://eth-ait.github.io/emdb/). Organize the prepared data as follows.
 
 ```text
 datasets/
