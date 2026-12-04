@@ -172,36 +172,30 @@ class FootAnchor:
         lower, upper = SCALE_RATIO
         for group, indices in GROUPS:
             raw = _fit_group(centers, points[:, list(indices)])
-            reason: str | None = None
-            required = ("camera_rms", "z", "rmse", "p90_residual", "relative_se")
-            values = {name: raw.get(name) for name in required}
-            if reason is None and any(value is None or not math.isfinite(float(value)) for value in values.values()):
-                reason = "missing_or_nonfinite_fit"
+            # An accepted fit has a finite, positive scale and finite diagnostics; a rejected fit keeps its own reason.
+            reason: str | None = None if raw["accepted"] else raw["reason"]
+            camera_rms = raw["camera_rms"]  # RMS of the camera center deviations in raw SLAM units.
+            camera_rms_metric = camera_rms * self.baseline
             if reason is None:
-                camera_rms = float(values["camera_rms"]) # RMS of the camera center deviations in raw SLAM units.
-                z = float(values["z"])
-                rmse = float(values["rmse"])
-                p90 = float(values["p90_residual"])
-                relative_se = float(values["relative_se"])
-                if camera_rms * self.baseline < CAMERA_RMS_MIN: # camera moves; CAMERA_RMS_MIN = 0.04 m
+                if camera_rms_metric < CAMERA_RMS_MIN:  # The camera must move.
                     reason = "camera_metric_rms_below_minimum"
-                elif z <= 0.0 or not (lower <= z / self.baseline <= upper):
+                elif not lower <= raw["z"] / self.baseline <= upper:
                     reason = "z_over_baseline_outside_range"
-                elif rmse > RMSE_MAX:
+                elif raw["rmse"] > RMSE_MAX:
                     reason = "rmse_exceeds_limit"
-                elif p90 > P90_MAX:
+                elif raw["p90_residual"] > P90_MAX:
                     reason = "p90_residual_exceeds_limit"
-                elif relative_se < 0.0 or relative_se > RELATIVE_SE_MAX:
+                elif raw["relative_se"] > RELATIVE_SE_MAX:
                     reason = "relative_se_exceeds_limit"
             decision = {
                 "accepted": reason is None,
                 "reason": "accepted" if reason is None else reason,
-                "z": None if values["z"] is None else float(values["z"]),
-                "camera_rms_unscaled": None if values["camera_rms"] is None else float(values["camera_rms"]),
-                "camera_rms_metric": None if values["camera_rms"] is None else float(values["camera_rms"]) * self.baseline,
-                "rmse": None if values["rmse"] is None else float(values["rmse"]),
-                "p90_residual": None if values["p90_residual"] is None else float(values["p90_residual"]),
-                "relative_se": None if values["relative_se"] is None else float(values["relative_se"]),
+                "z": raw["z"],
+                "camera_rms_unscaled": camera_rms,
+                "camera_rms_metric": camera_rms_metric,
+                "rmse": raw["rmse"],
+                "p90_residual": raw["p90_residual"],
+                "relative_se": raw["relative_se"],
                 "raw_fit": raw,
                 "landmark_indices": list(indices),
             }
