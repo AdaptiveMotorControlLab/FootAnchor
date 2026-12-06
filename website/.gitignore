@@ -1,0 +1,4 @@
+# Superseded comparison videos kept alongside the gallery posters locally.
+/assets/clips/*.mp4
+/assets/*/*.bin
+/assets/*/*-source.mp4

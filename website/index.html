@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FootAnchor uses a planted foot to recover metric camera motion and 3D human motion from a single moving camera. Explore reconstructions and measured trajectories.">
+  <meta name="theme-color" content="#faf9f6">
+  <title>FootAnchor · Gait-Grounded Metric Scale Refinement</title>
+  <link rel="icon" href="assets/footprints.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="assets/paths.js"></script>
+  <script defer src="assets/js/trajectory.js"></script>
+  <script defer src="assets/js/site.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#overview" aria-label="FootAnchor home"><img src="assets/footprints.svg" width="30" height="32" alt="">FootAnchor</a>
+      <nav aria-label="Page navigation">
+        <a href="#demos">Demos</a>
+        <a href="#method">Method</a>
+        <a href="#trajectories">Trajectories</a>
+        <a href="#results">Results</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section id="overview" class="hero wrap" aria-labelledby="paper-title">
+      <div class="hero-copy">
+        <h1 id="paper-title"><span class="title-name">FootAnchor</span><span class="paper-name"><span class="sr-only">: </span>Gait-Grounded Metric Scale Refinement for Online 3D Mesh Recovery</span></h1>
+        <p class="authors">Ti Wang <span>·</span> Xiaohang Yu <span>·</span> Mackenzie Weygandt Mathis</p>
+        <p class="affiliation">EPFL</p>
+        <div class="actions">
+          <div class="action-row">
+            <a class="button secondary" href="#overview" title="Paper link coming soon">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3.5 1.5H9l3.5 3.5v9.5h-9zM9 1.5V5h3.5M5.5 8h5M5.5 10.5h5"/></svg>
+              Paper
+            </a>
+            <a class="button secondary" href="https://github.com/AdaptiveMotorControlLab/FootAnchor"><code aria-hidden="true">&lt;/&gt;</code> Code</a>
+          </div>
+          <div class="action-row">
+            <a class="button primary" href="#demos"><span class="play-glyph" aria-hidden="true"></span> Watch demos</a>
+            <a class="button secondary" href="#trajectories">Explore trajectories <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+      </div>
+      <figure class="gallery" aria-label="World-space reconstructions">
+        <div class="gallery-image"><img id="scene-image" src="assets/hero-gait.webp" alt="A sequence of FootAnchor body meshes from the same outdoor walk." fetchpriority="high"></div>
+        <figcaption>
+          <div class="scene-heading">
+            <span class="scene-indicator" aria-hidden="true"></span><strong id="scene-title">Outdoor walk</strong>
+            <div class="scene-controls" aria-label="Choose reconstruction">
+              <button id="prev-scene" type="button" aria-label="Previous reconstruction">←</button>
+              <button id="next-scene" type="button" aria-label="Next reconstruction">→</button>
+            </div>
+          </div>
+          <p id="scene-caption" aria-live="polite">Five poses sampled one second apart on EMDB-2 sequence P7/55.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="demos" class="demos section-line" aria-labelledby="demo-heading"><div class="wrap">
+      <div class="section-head"><h2 id="demo-heading">Motion demos</h2><p>Drag to rotate the 3D reconstructions, or press Play to follow each motion alongside the source footage.</p></div>
+      <h3 class="collection-title" id="wild-title">In the wild</h3>
+      <div class="clip-grid" role="group" aria-labelledby="wild-title">
+        <article id="figure-skating" class="motion-feature">
+          <div class="motion-feature-heading"><h3>Figure skating</h3>
+            <a href="demos/figure-skating.html" aria-label="Expand Figure skating 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/figure-skating.html?embed=1" title="Figure skating — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+        <article id="road-running" class="motion-feature">
+          <div class="motion-feature-heading"><h3>Road running</h3>
+            <a href="demos/road-running.html" aria-label="Expand Road running 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/road-running.html?embed=1" title="Road running — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+      </div>
+      <p class="plot-note wild-note">The gold meshes show the recovered human motion. Depth Anything 3 provides the cameras and scene points for these two examples.</p>
+      <h3 class="collection-title" id="animal-title">Animals in the wild</h3>
+      <div class="clip-grid" role="group" aria-labelledby="animal-title">
+        <article id="horse-dressage-1" class="motion-feature">
+          <div class="motion-feature-heading"><div><h3>Dressage, long side</h3><span>London 2012 · 3:38–3:49</span></div>
+            <a href="demos/horse-dressage-1.html" aria-label="Expand Dressage, long side 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/horse-dressage-1.html?embed=1" title="Dressage, long side — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+        <article id="horse-dressage-2" class="motion-feature">
+          <div class="motion-feature-heading"><div><h3>Dressage, corner</h3><span>London 2012 · 4:37–4:47</span></div>
+            <a href="demos/horse-dressage-2.html" aria-label="Expand Dressage, corner 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/horse-dressage-2.html?embed=1" title="Dressage, corner — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+      </div>
+      <p class="plot-note wild-note">The gold meshes show PRIMA horse meshes placed with FootAnchor, using the four hooves as landmarks. Depth Anything 3 provides the cameras and scene points. The broadcast camera pans and zooms from a fixed position, so FootAnchor has little camera translation to calibrate in these examples.</p>
+      <h3 class="collection-title" id="emdb-title">EMDB-2 benchmark</h3>
+      <div class="clip-grid benchmark" role="group" aria-labelledby="emdb-title">
+        <article id="walking-lunges" class="motion-feature">
+          <div class="motion-feature-heading"><div><h3>Walking lunges</h3><span>EMDB-2 · P3/28</span></div>
+            <a href="demos/walking-lunges.html" aria-label="Expand Walking lunges 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/walking-lunges.html?embed=1" title="Walking lunges — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+        <article id="stair-ascent" class="motion-feature">
+          <div class="motion-feature-heading"><div><h3>Stair ascent</h3><span>EMDB-2 · P3/29</span></div>
+            <a href="demos/stair-ascent.html" aria-label="Expand Stair ascent 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/stair-ascent.html?embed=1" title="Stair ascent — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+        <article id="downhill-walk" class="motion-feature">
+          <div class="motion-feature-heading"><div><h3>Downhill walk</h3><span>EMDB-2 · P6/48</span></div>
+            <a href="demos/downhill-walk.html" aria-label="Expand Downhill walk 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/downhill-walk.html?embed=1" title="Downhill walk — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+        <article id="outdoor-parcours" class="motion-feature">
+          <div class="motion-feature-heading"><div><h3>Outdoor parcours</h3><span>EMDB-2 · P7/58</span></div>
+            <a href="demos/outdoor-parcours.html" aria-label="Expand Outdoor parcours 3D viewer">Expand view ↗</a>
+          </div>
+          <iframe src="demos/outdoor-parcours.html?embed=1" title="Outdoor parcours — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+        </article>
+      </div>
+      <p class="plot-note">The gold mesh shows the FootAnchor prediction. The growing line follows the pelvis in 3D, including changes in height. Camera shows one frustum per displayed body pose. The current camera is dark teal. Background point clouds are registered with ground-truth cameras and local scales for display.</p>
+    </div></section>
+
+    <section id="method" class="method section-line">
+      <div class="wrap">
+        <div class="section-intro">
+          <div><p class="kicker">Method</p><h2>Recovering scale from a planted foot</h2></div>
+          <div class="prose">
+            <p>How far did the camera move? A monocular tracker estimates the direction of travel, but it needs a reference to recover distance in metres. During a step, the heel or forefoot briefly stays in place. Its apparent motion relative to the camera reveals how far the camera travelled.</p>
+            <p>MotionAdapter tracks body parts across frames to estimate their 3D geometry. FootAnchor compares the predicted foot motion with camera motion over a short window, then uses consistent observations to refine the scale of the current camera step. Each update uses only frames seen so far.</p>
+          </div>
+        </div>
+        <details class="framework">
+          <summary>View the reconstruction pipeline <span class="disclosure" aria-hidden="true"></span></summary>
+          <figure>
+            <a href="assets/figure-method.webp" aria-label="Open the pipeline figure at full size"><img src="assets/figure-method.webp" alt="The framework combines camera tracking, MotionAdapter human mesh recovery and foot-based scale refinement to place the body in world coordinates." loading="lazy"></a>
+            <figcaption>MotionAdapter supplies the foot landmarks. FootAnchor uses them to refine the scale of camera translation as each frame arrives.</figcaption>
+          </figure>
+        </details>
+      </div>
+    </section>
+
+    <section id="trajectories" class="trajectory-section section-line">
+      <div class="wrap">
+        <div class="section-head"><h2>Explore the trajectories</h2><p>Compare the path of the pelvis with ground truth. Press Play to follow the path as it grows, or drag the slider to a particular frame.</p></div>
+        <div class="plot-card">
+          <div class="plot-tools">
+            <label class="select-group" for="trajectory-sequence"><span>EMDB-2 sequence</span>
+              <select id="trajectory-sequence">
+                <option value="p7-55">Outdoor walk · P7/55</option>
+                <option value="p3-29">Stair ascent · P3/29</option>
+                <option value="p6-48">Downhill walk · P6/48</option>
+                <option value="p9-80">Circular walk · P9/80</option>
+                <option value="p3-28">Walking lunges · P3/28</option>
+                <option value="p4-35">Indoor walk · P4/35</option>
+              </select>
+            </label>
+            <fieldset class="legend"><legend class="sr-only">Visible trajectories</legend>
+              <label><input type="checkbox" data-trajectory-method="gt" checked><span>Ground truth</span></label>
+              <label><input type="checkbox" data-trajectory-method="onlinehmr" checked><span>OnlineHMR</span></label>
+              <label><input type="checkbox" data-trajectory-method="footanchor" checked><span>FootAnchor</span></label>
+            </fieldset>
+          </div>
+          <svg id="trajectory-plot" viewBox="0 0 800 420" role="img" aria-label="Top-down pelvis trajectories in metres"></svg>
+          <noscript><p>Enable JavaScript to explore the recorded trajectories.</p></noscript>
+          <div class="timeline"><button id="trajectory-play" type="button">Play path</button><label class="speed-label"><span class="sr-only">Playback speed</span><select id="trajectory-speed" aria-label="Playback speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label><label class="sr-only" for="trajectory-frame">Source frame</label><input id="trajectory-frame" type="range" min="0" aria-label="Source frame"><output for="trajectory-frame" id="trajectory-frame-label"></output></div>
+        </div>
+        <p class="plot-note">Top-down view of world-space human motion. Each predicted trajectory is rigidly aligned to ground truth over the full sequence. All distances retain their original scale.</p>
+      </div>
+    </section>
+
+    <section id="results" class="results section-line"><div class="wrap results-inner">
+      <div><p class="kicker">EMDB-2 results</p><h2>The effect of scale refinement</h2><p class="result-summary">The same human mesh predictions are used in both rows. FootAnchor refines the camera translation scale, reducing world-space joint and trajectory errors on EMDB-2. Lower values are better.</p></div>
+      <div class="results-table">
+        <table>
+          <caption class="sr-only">Ablation of FootAnchor on EMDB-2</caption>
+          <thead><tr><th scope="col">Our pipeline</th><th scope="col">WA-MPJPE<sub>100</sub><small>mm</small></th><th scope="col">W-MPJPE<sub>100</sub><small>mm</small></th><th scope="col">RTE<small>%</small></th></tr></thead>
+          <tbody><tr><th scope="row">Without FootAnchor</th><td>107.3</td><td>398.0</td><td>3.40%</td></tr><tr class="with"><th scope="row">With FootAnchor</th><td>87.2</td><td>274.0</td><td>2.00%</td></tr></tbody>
+        </table>
+        <p>WA-MPJPE and W-MPJPE measure joint position error in 100-frame windows. RTE measures full-sequence root translation error relative to the distance travelled.</p>
+      </div>
+    </div></section>
+  </main>
+  <footer class="section-line"><div class="wrap footer-inner">
+    <a href="#overview" class="wordmark"><img src="assets/footprints.svg" width="24" height="26" alt="">FootAnchor</a>
+    <a href="#overview">Back to top <span aria-hidden="true">↑</span></a>
+  </div></footer>
+</body>
+</html>
