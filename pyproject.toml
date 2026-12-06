@@ -8,9 +8,27 @@ description = "Causal world-grounded human mesh recovery from monocular video"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dynamic = ["version", "optional-dependencies"]
-dependencies = ["numpy>=1.26,<2"]
 license = "Apache-2.0"
 license-files = ["LICENSE.txt"]
+authors = [
+    {name = "Ti Wang", email = "ti.wang@epfl.ch"},
+    {name = "Xiaohang Yu", email = "xiaohang.yu@epfl.ch"},
+    {name = "Mackenzie Weygandt Mathis", email = "mackenzie.mathis@epfl.ch"},
+]
+keywords = ["human mesh recovery", "world-grounded motion", "monocular video", "computer vision"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Capped below 2: footanchor/training/data.py uses np.string_, which
+    # NumPy 2.0 removed. requirements.txt pins the tested version.
+    "numpy>=1.26,<2",
+]
 
 [project.scripts]
 footanchor = "footanchor.cli:main"
@@ -27,3 +45,9 @@ version = {attr = "footanchor.__version__"}
 
 [tool.setuptools.dynamic.optional-dependencies]
 runtime = {file = ["requirements.txt"]}
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "animals/tests"]
+
+[tool.codespell]
+ignore-words-list = "thirdparty,smal,anormal"
