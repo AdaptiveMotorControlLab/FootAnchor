@@ -11,6 +11,7 @@ __pycache__/
 /evaluation/runs/
 /results/emdb2_results/
 /datasets/
+/animals/datasets
 /data/pretrain/hmr2b/
 /data/pascal_occluders.pkl
 /thirdparty/

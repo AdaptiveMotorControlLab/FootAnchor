@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepare every DigiDogs input and evaluate FootAnchor on dogs.
 #
-#   ./animals/run_digidogs.sh /path/to/DigiDogs /path/to/work [00109 ...]
+#   ./animals/run_digidogs.sh animals/datasets/digidogs /path/to/work [00109 ...]
 #
 # The model steps run in their own Python environments (see animals/README.md):
 #   PRIMA_PYTHON, PRIMA_ROOT        PRIMA checkout and its environment

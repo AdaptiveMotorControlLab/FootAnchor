@@ -47,7 +47,13 @@ Each model that prepares the inputs runs in its own environment:
 
 ## Data
 
-Download DigiDogs from [cvssp.org/data/DigiDogs](https://cvssp.org/data/DigiDogs/) and extract it, so that the sequences are in `<date>/<sequence>/` folders, for example `09_26_2022/00109/`. The training, validation and test sequences in [`footanchor_animals/splits`](footanchor_animals/splits) are those of the dataset's `split/{train,val,test}pose.pickle`.
+Download DigiDogs from [cvssp.org/data/DigiDogs](https://cvssp.org/data/DigiDogs/), a single 30 GB archive, and extract it into `animals/datasets/digidogs/`, so that the sequences are in `<date>/<sequence>/` folders, for example `animals/datasets/digidogs/09_26_2022/00109/`. The training, validation and test sequences in [`footanchor_animals/splits`](footanchor_animals/splits) are those of the dataset's `split/{train,val,test}pose.pickle`.
+
+```bash
+mkdir -p animals/datasets/digidogs
+curl -L -o animals/datasets/DigiDogs2024_full.tar.gz https://cvssp.org/data/DigiDogs/DigiDogs2024_full.tar.gz
+tar -xzf animals/datasets/DigiDogs2024_full.tar.gz -C animals/datasets/digidogs
+```
 
 ## Reproduce the evaluation
 
@@ -57,7 +63,7 @@ Download DigiDogs from [cvssp.org/data/DigiDogs](https://cvssp.org/data/DigiDogs
 export PRIMA_PYTHON=/path/to/prima/env/bin/python PRIMA_ROOT=/path/to/PRIMA
 export DIGIDOGS_PYTHON=/path/to/digidogs/env/bin/python DIGIDOGS_ROOT=/path/to/DigiDogs_release
 export SLAM_PYTHON=/path/to/footanchor/env/bin/python FOOTANCHOR_ASSETS=/path/to/assets
-./animals/run_digidogs.sh /path/to/DigiDogs /path/to/work
+./animals/run_digidogs.sh animals/datasets/digidogs /path/to/work
 ```
 
 The steps can also be run one at a time. All take `--sequences` to process a subset.
