@@ -52,7 +52,7 @@ footanchor demo \
 
 Use a fresh output directory for each run. Omit `--max-frames` to process the whole video. For short clips on a 24 GB GPU, add `--slam-preset 24gb`. This limits SLAM to 256 keyframes. The default configuration reserves 2,800 slots and is intended for GPUs with at least 48 GB.
 
-Open a finished run with the viewer, then visit the address it prints. From the checkout, `./demo/view_demo.sh` discovers finished runs under `demo/runs/`. For the browser controls and remote access, see the [demo viewer guide](demo/README.md). To select a run explicitly, use the command below.
+Open a finished run with the viewer, then visit the address it prints. From the checkout, `./demo/view_demo.sh` discovers finished runs under `demo/runs/`. For the output files, browser controls, and remote access, see the [demo viewer guide](demo/README.md). To select a run explicitly, use the command below.
 
 ```bash
 ./demo/view_demo.sh --run-dir /path/to/run
@@ -65,19 +65,6 @@ from footanchor.online import predict_video
 
 run_dir = predict_video("video.mp4", "demo/runs/example", max_frames=64, save_scene=True)
 ```
-
-### Outputs
-
-| Output | Contents |
-| --- | --- |
-| `human/<video>.npz` | Camera-frame SMPL predictions in metres, with source frame IDs. |
-| `final_global_pose/<video>_images_incremental_all.txt` | One camera-to-world pose per processed frame, with translations in metres and scale 1. |
-| `raw_global_pose/<video>_images_incremental_all.txt` | The camera trajectory and initial depth scales before FootAnchor. |
-| `boxes/`, `footanchor/` | Person detections and per-frame scale diagnostics. |
-| `scene/keyframes.npz` | Optional scene data for the viewer. |
-| `run_config.json`, `timing/summary.json` | Settings and timing. |
-
-Each camera row is `scale tx ty tz qx qy qz qw`. A camera-frame point `p` is placed in the world as `R(q) p + scale × t`. The viewer displays the optional scene and a causally smoothed body root path. The saved SMPL predictions preserve the original values.
 
 ## Training and evaluation
 

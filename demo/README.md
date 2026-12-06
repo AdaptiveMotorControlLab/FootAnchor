@@ -39,3 +39,18 @@ ssh -N -L 8080:127.0.0.1:8080 user@host
 ```
 
 Open `http://127.0.0.1:8080/` in your local browser. If the viewer prints a different port, use that port on the remote side of the tunnel. For example, for remote port 8081 use `-L 8080:127.0.0.1:8081` and open local port 8080.
+
+## Output files
+
+A run saves these files in the folder that `--run-dir` points to.
+
+| Output | Contents |
+| --- | --- |
+| `human/<video>.npz` | Camera-frame SMPL predictions in metres: `frame_ids` (source frame IDs), `pred_rotmat` (24×3×3 rotations, root first), `pred_shape` (10 shape coefficients), and `pred_trans` (camera-frame translation). `pred_pose` holds the same rotations in 6D form, and `pred_cam` is the crop camera that `pred_trans` is computed from. |
+| `final_global_pose/<video>_images_incremental_all.txt` | One camera-to-world pose per processed frame, with translations in metres and scale 1. |
+| `raw_global_pose/<video>_images_incremental_all.txt` | The camera trajectory and initial depth scales before FootAnchor. |
+| `boxes/`, `footanchor/` | Person detections and per-frame scale diagnostics. |
+| `scene/keyframes.npz` | Optional scene data for the viewer. |
+| `run_config.json`, `timing/summary.json` | Settings and timing. |
+
+Each camera row is `scale tx ty tz qx qy qz qw`. A camera-frame point `p` is placed in the world as `R(q) p + scale × t`. The viewer displays the optional scene and a causally smoothed body root path. The saved SMPL predictions preserve the original values.
