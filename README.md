@@ -119,6 +119,10 @@ Use `--final-camera-root` in place of `--raw-camera-root` to score an existing m
 
 Video inference estimates intrinsics. For paper comparisons use the camera and human inputs from the matching EMDB-2 protocol.
 
+## Quadrupeds
+
+FootAnchor also refines the camera scale from the paws of dogs. The [quadruped guide](animals/README.md) describes the adaptation and reproduces the DigiDogs evaluation.
+
 ## Acknowledgements
 
 We thank the authors of [OnlineHMR](https://github.com/Tsukasane/Video-OnlineHMR), [4D-Humans](https://github.com/shubham-goel/4D-Humans), and [MASt3R-SLAM](https://github.com/rmurai0610/MASt3R-SLAM) for their code, and the authors of [3DPW](https://virtualhumans.mpi-inf.mpg.de/3DPW/), [Human3.6M](http://vision.imar.ro/human3.6m/description.php), [BEDLAM](https://bedlam.is.tue.mpg.de/), and [EMDB](https://eth-ait.github.io/emdb/) for their datasets.
