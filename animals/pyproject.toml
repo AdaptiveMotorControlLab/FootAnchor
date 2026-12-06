@@ -8,7 +8,7 @@ description = "FootAnchor for quadrupeds: camera-scale refinement from planted p
 readme = "README.md"
 requires-python = ">=3.10"
 dynamic = ["version"]
-dependencies = ["numpy<2", "scipy", "opencv-python", "pillow"]
+dependencies = ["numpy", "scipy", "opencv-python", "pillow"]
 license = "Apache-2.0"
 
 [project.scripts]
