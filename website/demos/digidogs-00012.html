@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Dog crossing a car park in 3D · FootAnchor</title>
+  <link rel="icon" href="../assets/footprints.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/motion-viewer.css">
+  <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
+  <script defer src="../assets/js/motion-viewer.js"></script>
+  <script defer src="../assets/js/motion-controls.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="wrap masthead-inner">
+    <a class="wordmark" href="../index.html" aria-label="FootAnchor home"><img src="../assets/footprints.svg" width="30" height="32" alt="">FootAnchor</a>
+    <nav aria-label="Demo navigation"><a href="../index.html#digidogs-00012">← All demos</a></nav>
+  </div></header>
+  <main class="wrap viewer-page" data-motion-manifest="../assets/digidogs-00012/digidogs-00012.json" data-trail-interval-seconds="1">
+    <header class="viewer-heading"><p class="kicker">DigiDogs benchmark</p><h1>Dog crossing a car park</h1></header>
+    <section class="viewer-card" aria-label="Dog crossing a car park source footage and interactive 3D reconstruction">
+      <div class="viewer-media" style="--source-aspect: 960 / 540">
+        <video id="source-video" width="960" height="540" controls playsinline muted preload="none" poster="../assets/clips/digidogs-00012.webp" aria-label="Dog crossing a car park source footage" src="../assets/digidogs-00012/digidogs-00012-source.mp4"></video>
+        <script>Object.assign(document.getElementById("source-video"), { controls: false, inert: true });</script>
+        <div class="viewer-toolbar" aria-label="Display settings">
+          <label><span class="sr-only">Body display</span>
+            <select id="display-mode" disabled>
+              <option value="trail">Pose trail</option>
+              <option value="frame">Single frame</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="show-scene" checked disabled> Scene</label>
+          <label class="human-layer"><input type="checkbox" id="show-path" checked disabled> Root path</label>
+          <label class="camera-layer"><input type="checkbox" id="show-camera" disabled> Camera</label>
+          <button type="button" id="reset-view" disabled>Reset view</button>
+        </div>
+        <div id="motion-viewport" aria-label="Dog crossing a car park in three dimensions"></div>
+      </div>
+      <noscript><p>Enable JavaScript to rotate and play the 3D reconstruction.</p></noscript>
+      <div class="viewer-transport">
+        <button type="button" id="motion-play" disabled>Play</button>
+        <label class="sr-only" for="motion-frame">Motion frame</label>
+        <input id="motion-frame" type="range" min="0" max="0" value="0" disabled>
+        <output id="frame-readout" for="motion-frame">Loading motion…</output>
+      </div>
+      <p class="gesture-hint">Drag to rotate · Scroll or pinch to zoom · Right-drag to pan</p>
+    </section>
+    <p class="viewer-note">Gold meshes show PRIMA dog meshes, rescaled to the DigiDogs model's size, placed in the world with MASt3R-SLAM and FootAnchor using the four paws as landmarks. The root path follows the dog. Camera shows a frustum for each displayed pose. Pose trail keeps one pair every second plus the current frame, whose camera is dark teal. The prediction is aligned to the ground truth by the first camera pose only, without rescaling. The scene comes from the DigiDogs ground-truth depth and cameras, and the dog is shifted vertically to meet the ground for display. DigiDogs is rendered from a video game; this sequence is from its training split.</p>
+  </main>
+</body>
+</html>
