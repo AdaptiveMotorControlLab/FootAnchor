@@ -64,11 +64,11 @@
       <div class="section-head"><h2 id="demo-heading">Motion demos</h2><p>Drag to rotate the 3D reconstructions, or press Play to follow each motion alongside the source footage.</p></div>
       <h3 class="collection-title" id="wild-title">In the wild</h3>
       <div class="clip-grid" role="group" aria-labelledby="wild-title">
-        <article id="figure-skating" class="motion-feature">
-          <div class="motion-feature-heading"><h3>Figure skating</h3>
-            <a href="demos/figure-skating.html" aria-label="Expand Figure skating 3D viewer">Expand view ↗</a>
+        <article id="forest-trail" class="motion-feature">
+          <div class="motion-feature-heading"><h3>Forest trail</h3>
+            <a href="demos/forest-trail-slam.html" aria-label="Expand Forest trail 3D viewer">Expand view ↗</a>
           </div>
-          <iframe src="demos/figure-skating.html?embed=1" title="Figure skating — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+          <iframe src="demos/forest-trail-slam.html?embed=1" title="Forest trail — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
         </article>
         <article id="road-running" class="motion-feature">
           <div class="motion-feature-heading"><h3>Road running</h3>
@@ -77,7 +77,7 @@
           <iframe src="demos/road-running.html?embed=1" title="Road running — source footage and interactive 3D reconstruction" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
         </article>
       </div>
-      <p class="plot-note wild-note">The gold meshes show the recovered human motion. Depth Anything 3 provides the cameras and scene points for these two examples.</p>
+      <p class="plot-note wild-note">The gold meshes show the recovered human motion. On the forest trail, MASt3R-SLAM provides the cameras and scene points, MoGe-2 the initial scale, and FootAnchor refines that scale from stationary feet. Depth Anything 3 provides the cameras and scene points for road running.</p>
       <h3 class="collection-title" id="animal-title">Animals in the wild</h3>
       <div class="clip-grid" role="group" aria-labelledby="animal-title">
         <article id="horse-dressage-1" class="motion-feature">
