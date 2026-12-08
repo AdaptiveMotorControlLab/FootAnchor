@@ -29,6 +29,8 @@ def build_parser(*, prog=None) -> argparse.ArgumentParser:
     parser.add_argument("--video", type=Path, required=True, help="path to a single-person video")
     parser.add_argument("--run-dir", type=Path, required=True, help="new output directory")
     add_inference_options(parser)
+    parser.add_argument("--fusion-alpha", type=float,
+                        help="FootAnchor fusion weight per frame at 30 fps (default: 0.05)")
     return parser
 
 
@@ -90,11 +92,11 @@ def _write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def _first_two_update(anchor, frame_id, scales, center, rotation, feet):
+def _first_two_update(anchor, frame_id, scales, center, rotation, feet, fps, fusion_alpha):
     from .observer import FootAnchor
 
     if frame_id == 0:
-        anchor = FootAnchor(scales[0])
+        anchor = FootAnchor(scales[0], fusion_alpha, fps=fps)
     elif frame_id == 1:
         anchor.lock_baseline((scales[0] + scales[1]) / 2)
     scale, corrected, diagnostics = anchor.update(center, rotation, feet, frame_id)
@@ -102,7 +104,8 @@ def _first_two_update(anchor, frame_id, scales, center, rotation, feet):
 
 
 def run_frames(
-    args, first_frame, frames, *, name, input_path, fps, intrinsics=None, gt_boxes=None, predictions_root=None,
+    args, first_frame, frames, *, name, input_path, fps, fusion_alpha=None, intrinsics=None, gt_boxes=None,
+    predictions_root=None,
 ) -> None:
     import numpy as np
     import torch
@@ -112,12 +115,14 @@ def run_frames(
     from .depth import initial_scale
     from .models import load_motion_adapter
     from .models.geometry import quaternion_to_matrix
-    from .observer import RELEASE_CONFIG
+    from .observer import FUSION_ALPHA, RELEASE_CONFIG, frame_settings
     from .slam import StreamingSLAM, resize_image, write_scene
     from .video_io import heuristic_intrinsics
     from .vision import PersonDetector, fade_person, motion_batch, segment_person, select_person, soften_mask
 
     setup_started = time.perf_counter()
+    if fusion_alpha is None:
+        fusion_alpha = FUSION_ALPHA
     device = args.device
     torch.backends.cuda.matmul.allow_tf32 = True
     height, width = first_frame[1].shape[:2]
@@ -150,7 +155,7 @@ def run_frames(
         "hmr": {"model": "MotionAdapter", "checkpoint": str(args.checkpoint), "checkpoint_step": model.checkpoint_step,
                 "config": str(args.motion_config), "first_frame": 0, "initial_state": "empty"},
         "intrinsics": intrinsics_info,
-        "footanchor": {**RELEASE_CONFIG, "startup_lookahead_rows": 0},
+        "footanchor": {**RELEASE_CONFIG, **frame_settings(fps, fusion_alpha), "startup_lookahead_rows": 0},
         "scale": "MoGe-v2 and SLAM depth on frames 0 and 1. Frame 0 uses s0, then baseline = (s0 + s1) / 2.",
         "device": torch.cuda.get_device_name(device),
     }
@@ -190,7 +195,8 @@ def run_frames(
                     human["pred_trans"].append(translation[0].cpu().numpy())
 
                 rotation = quaternion_to_matrix(torch.tensor(camera[[6, 3, 4, 5]], dtype=torch.float32)).numpy()
-                anchor, scale, center, diagnostic = _first_two_update(anchor, index, scales, camera[:3], rotation, feet)
+                anchor, scale, center, diagnostic = _first_two_update(
+                    anchor, index, scales, camera[:3], rotation, feet, fps, fusion_alpha)
                 raw_rows.append([scales[index] if index < 2 else anchor.baseline, *camera])
                 final_rows.append([1.0, *center, *camera[3:]])
                 feet_rows.append(feet)
@@ -266,6 +272,7 @@ def predict_video(
     slam_config: str | Path | None = None,
     mast3r_checkpoint: str | Path | None = None,
     retrieval_checkpoint: str | Path | None = None,
+    fusion_alpha: float | None = None,
 ) -> Path:
     """Run single-person video inference on the first visible GPU and return the output directory."""
     args = argparse.Namespace(**locals())
@@ -275,6 +282,8 @@ def predict_video(
         raise ValueError("Set CUDA_VISIBLE_DEVICES to select a GPU, then use device='cuda:0'")
     if slam_preset is not None and (slam_preset not in SLAM_PRESETS or slam_config is not None):
         raise ValueError("Use either a valid slam_preset or a custom slam_config")
+    if fusion_alpha is not None and not 0.0 <= fusion_alpha <= 1.0:
+        raise ValueError("fusion_alpha must be in [0, 1]")
     args.video = Path(video).expanduser().resolve()
     if not args.video.is_file():
         raise FileNotFoundError(f"video: {args.video}")
@@ -292,7 +301,8 @@ def predict_video(
         if first_frame is None:
             raise ValueError(f"No frames could be decoded from {args.video}")
         args.run_dir.mkdir(parents=True, exist_ok=False)
-        run_frames(args, first_frame, video, name=args.video.stem, input_path=args.video, fps=video.fps)
+        run_frames(args, first_frame, video, name=args.video.stem, input_path=args.video, fps=video.fps,
+                   fusion_alpha=fusion_alpha)
     return args.run_dir
 
 
