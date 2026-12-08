@@ -115,6 +115,7 @@ h2 { font-size: clamp(31px,3.5vw,52px); line-height: 1.07; font-weight: 595; let
 .results-table tbody th { font-size: .88rem; font-weight: 520; }
 .results-table .with { background: #f2e7d3; }
 .results-table .with :is(th,td) { font-weight: 650; }
+.bibtex { margin: 0; padding: 20px 22px; overflow-x: auto; background: white; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: .82rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .footer-inner { padding-block: 24px; }
 .footer-inner .wordmark { font-size: 17px; }
 .footer-inner > a:last-child { font-size: .85rem; }
