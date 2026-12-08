@@ -1,4 +1,5 @@
 # Copyright (c) OpenMMLab. All rights reserved.
+# Adapted from ViTPose and modified by the FootAnchor authors.
 """ViT-H image backbone used by the local HMR model."""
 
 import torch

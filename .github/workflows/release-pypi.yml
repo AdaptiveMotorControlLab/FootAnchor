@@ -1,0 +1,80 @@
+# Publish footanchor to PyPI when a vX.Y.Z tag is pushed, with Trusted
+# Publishing instead of an API token. The PyPI project must list this
+# repository, this workflow file (release-pypi.yml) and the environment
+# "pypi" as a trusted publisher.
+
+name: Release to PyPI
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Check tag matches package version
+        run: |
+          version="$(python -c 'import footanchor; print(footanchor.__version__)')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match footanchor.__version__ (v${version})"
+            exit 1
+          fi
+
+      - name: Build and check the distributions
+        run: |
+          ls THIRD_PARTY_NOTICES.md LICENSES/*.txt > /dev/null  # Refuse to publish without the license files.
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check --strict dist/*
+          ls -l dist/
+
+      - name: Smoke-test the wheel in a clean environment
+        run: |
+          python -m venv "${RUNNER_TEMP}/smoke"
+          "${RUNNER_TEMP}/smoke/bin/python" -m pip install dist/*.whl
+          "${RUNNER_TEMP}/smoke/bin/footanchor" --version
+
+      - name: Store the distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-package-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish-to-pypi:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/footanchor
+    permissions:
+      id-token: write  # Required for Trusted Publishing.
+
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
