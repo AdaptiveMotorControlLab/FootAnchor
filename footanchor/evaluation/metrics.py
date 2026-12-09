@@ -9,10 +9,10 @@ from ..models.geometry import axis_angle_to_matrix, matrix_to_axis_angle
 
 from .metric_helpers import (
     batch_align_by_pelvis,
-    batch_compute_similarity_transform_torch,
     compute_error_accel,
     compute_jpe,
     compute_rte,
+    compute_similarity_transform,
     computer_erve,
     first_align_joints,
     global_align_joints,
@@ -61,7 +61,7 @@ def metric_samples(
         [pred_joints_camera, gt_joints_camera, pred_vertices_camera, gt_vertices_camera],
         pelvis_idxs=[1, 2],
     )
-    pred_pa = batch_compute_similarity_transform_torch(pred_local, gt_local)
+    pred_pa = compute_similarity_transform(pred_local, gt_local)
     pa_mpjpe = compute_jpe(pred_pa, gt_local) * M_TO_MM
     mpjpe = compute_jpe(pred_local, gt_local) * M_TO_MM
     pve = compute_jpe(pred_vertices_local, gt_vertices_local) * M_TO_MM

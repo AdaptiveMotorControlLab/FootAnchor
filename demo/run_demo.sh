@@ -9,6 +9,7 @@ PROJECT_DIR="$(dirname -- "$DEMO_DIR")"
 VIDEO="$DEMO_DIR/input_videos/running3s.mp4"
 PYTHON_BIN="python"
 SLAM_PRESET="24gb"  # 256 keyframes for short clips. Use standard for 2,800.
+FUSION_ALPHA="0.1"  # FootAnchor fusion weight per frame at 30 fps.
 RUN_ROOT="$DEMO_DIR/runs"
 
 if [[ ${1-} == --help || ${1-} == -h ]]; then
@@ -36,7 +37,7 @@ mkdir -p -- "$run_dir/source/demo"
 cp -- "$DEMO_DIR/run_demo.sh" "$DEMO_DIR/run_demo.py" "$run_dir/source/demo/"
 cp -R -- "$PROJECT_DIR/footanchor" "$run_dir/source/"
 cmd=("$PYTHON_BIN" "$DEMO_DIR/run_demo.py" --video "$VIDEO" --run-dir "$output"
-     --slam-preset "$SLAM_PRESET" --save-scene)
+     --slam-preset "$SLAM_PRESET" --fusion-alpha "$FUSION_ALPHA" --save-scene)
 printf '%q ' "${cmd[@]}" > "$run_dir/command.sh"
 printf '\n' >> "$run_dir/command.sh"
 exec > >(tee "$run_dir/run.log") 2>&1

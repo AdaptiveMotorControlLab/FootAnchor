@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from footanchor.evaluation.metric_helpers import compute_similarity_transform
 from footanchor.evaluation.metrics import smooth_root
 from footanchor.evaluation.sequence_io import camera_rotations, load_human, load_predictions, replay
 
@@ -37,6 +38,16 @@ class EvaluationTest(unittest.TestCase):
         self.assertEqual(release_details["clipped_rows"], 0)
         self.assertEqual(clipped_details["clipped_rows"], 4)
         self.assertGreater(release[-1, 1], clipped[-1, 1])
+
+    def test_similarity_transform_aligns_every_batch_size(self):
+        generator = torch.Generator().manual_seed(0)
+        for batch in (1, 2, 3, 5):
+            source = torch.randn(batch, 14, 3, generator=generator)
+            rotation = torch.linalg.qr(torch.randn(batch, 3, 3, generator=generator)).Q
+            rotation = rotation * torch.linalg.det(rotation)[:, None, None]  # det(R) = +1
+            shift = torch.randn(batch, 1, 3, generator=generator)
+            target = 1.7 * source @ rotation.transpose(1, 2) + shift
+            torch.testing.assert_close(compute_similarity_transform(source, target), target, rtol=0, atol=1e-4)
 
     def test_root_smoothing_is_causal(self):
         rows = torch.arange(12, dtype=torch.float32)[:, None, None].expand(-1, 24, 3)

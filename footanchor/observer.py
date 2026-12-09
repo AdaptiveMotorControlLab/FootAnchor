@@ -1,4 +1,4 @@
-"""NumPy-only causal FootAnchor with a W10 history.
+"""NumPy-only causal FootAnchor with a history of one third of a second (W10 at 30 fps).
 
 Frame 0 uses its own depth scale. At frame 1 the caller locks the arithmetic
 mean of the first two scales without changing the previous output. Returned
@@ -23,10 +23,12 @@ GROUPS = (
     ("left_heel", (2,)), ("left_toe", (0, 1)),
     ("right_heel", (5,)), ("right_toe", (3, 4)),
 )
-WINDOW = 10
+REFERENCE_FPS = 30.0  # The next four settings count frames at this rate.
+WINDOW = 10  # One third of a second.
 FUSION_ALPHA = 0.05
-HOLD_ROWS = 30
+HOLD_ROWS = 30  # One second.
 DECAY_ALPHA = 0.01
+MIN_WINDOW = 4  # Shortest window at low frame rates, in frames.
 CAMERA_RMS_MIN = 0.04  # Meters after applying the fixed depth baseline.
 SCALE_RATIO = (0.5, 2.0)
 RMSE_MAX = 0.05  # Meters.
@@ -40,6 +42,7 @@ GROUP_MEANS = ("weighted_arithmetic", "weighted_geometric")
 # Settings recorded with released camera trajectories.
 RELEASE_CONFIG = {
     "enabled": True,
+    "fps": REFERENCE_FPS,
     "window": WINDOW,
     "foot_groups": "heel_toe",
     "group_weighting": "inverse_se", "group_mean": GROUP_MEANS[0],
@@ -55,6 +58,28 @@ RELEASE_CONFIG = {
     "confirmation_ratio": CONFIRMATION_RATIO,
     "observation_clip": None,
 }
+
+
+def frame_settings(fps: float = REFERENCE_FPS, fusion_alpha: float = FUSION_ALPHA) -> dict[str, Any]:
+    """Convert the frame-counted settings from 30 fps to another frame rate.
+
+    The window and the hold keep their duration, and the two gains keep their
+    effect per second. At 30 fps the values are returned unchanged.
+    """
+    fps = float(fps)
+    if not math.isfinite(fps) or fps <= 0.0:
+        raise ValueError("fps must be finite and strictly positive")
+    settings = {"fps": fps, "window": WINDOW, "fusion_alpha": fusion_alpha,
+                "hold_rows": HOLD_ROWS, "decay_alpha": DECAY_ALPHA}
+    if fps != REFERENCE_FPS:
+        rate = fps / REFERENCE_FPS
+        settings.update(
+            window=max(MIN_WINDOW, round(WINDOW * rate)),
+            fusion_alpha=1.0 - (1.0 - fusion_alpha) ** (1.0 / rate),
+            hold_rows=round(HOLD_ROWS * rate),
+            decay_alpha=1.0 - (1.0 - DECAY_ALPHA) ** (1.0 / rate),
+        )
+    return settings
 
 
 def _array(value: Any, shape: tuple[int, ...], name: str) -> np.ndarray:
@@ -121,22 +146,30 @@ def _fit_group(camera_centers: Any, rotated_points: Any) -> dict[str, Any]:
 
 
 class FootAnchor:
-    """Causal source-frame-zero observer; First2 is locked at frame 1."""
+    """Causal source-frame-zero observer; First2 is locked at frame 1.
+
+    ``fusion_alpha`` is the weight per frame at 30 fps. ``fps`` is the frame
+    rate of the sequence; see :func:`frame_settings`.
+    """
 
     def __init__(
         self,
         initial_scale: float,
         fusion_alpha: float = FUSION_ALPHA,
         *,
+        fps: float = REFERENCE_FPS,
         observation_clip: tuple[float, float] | None = None,
         group_mean: str = GROUP_MEANS[0],
     ) -> None:
         self.baseline = float(initial_scale)
         if not math.isfinite(self.baseline) or self.baseline <= 0.0:
             raise ValueError("baseline must be finite and strictly positive")
-        self.fusion_alpha = float(fusion_alpha)
-        if not math.isfinite(self.fusion_alpha) or not 0.0 <= self.fusion_alpha <= 1.0:
+        fusion_alpha = float(fusion_alpha)
+        if not math.isfinite(fusion_alpha) or not 0.0 <= fusion_alpha <= 1.0:
             raise ValueError("fusion_alpha must be finite and in [0, 1]")
+        settings = frame_settings(fps, fusion_alpha)
+        self.window, self.hold_rows = settings["window"], settings["hold_rows"]
+        self.fusion_alpha, self.decay_alpha = settings["fusion_alpha"], settings["decay_alpha"]
         if group_mean not in GROUP_MEANS:
             raise ValueError(f"unsupported group mean: {group_mean}")
         self.group_mean = group_mean
@@ -144,8 +177,8 @@ class FootAnchor:
         self.baseline_locked = False
         self._row_count = 0
         self._previous_frame_id: int | None = None
-        self._centers: deque[np.ndarray] = deque(maxlen=WINDOW)
-        self._rotated_feet: deque[np.ndarray] = deque(maxlen=WINDOW)
+        self._centers: deque[np.ndarray] = deque(maxlen=self.window)
+        self._rotated_feet: deque[np.ndarray] = deque(maxlen=self.window)
         self._previous_observation: dict[str, Any] | None = None
         self._log_state = float(math.log(self.baseline))
         self._ever_confirmed = False
@@ -202,7 +235,7 @@ class FootAnchor:
             decisions[group] = decision
             if reason is None:
                 accepted.append({"group": group, **decision})
-        common = {"group_decisions": decisions, "window": WINDOW}
+        common = {"group_decisions": decisions, "window": self.window}
         if not accepted: # No groups passed the acceptance criteria.
             return {"accepted": False, "reason": "no_group_passed", "z": None,
                     "physical_feet": [], "accepted_groups": [], **common}
@@ -228,11 +261,11 @@ class FootAnchor:
 
     def _observation(self, frame_id: int) -> dict[str, Any]:
         base = {"row_index": self._row_count, "source_frame": frame_id, "baseline": self.baseline}
-        if len(self._centers) < WINDOW:
+        if len(self._centers) < self.window:
             reason = "insufficient_fresh_contiguous_valid_rows"
         else:
             consensus = self._consensus()
-            return {**base, **consensus, "windows": {str(WINDOW): consensus}}
+            return {**base, **consensus, "windows": {str(self.window): consensus}}
         return {**base, "accepted": False, "reason": reason, "z": None,
                 "physical_feet": [], "accepted_groups": [], "group_decisions": {}, "windows": {}}
 
@@ -278,8 +311,8 @@ class FootAnchor:
             update = "baseline_before_first_confirmation"
         else:
             self._stale_rows += 1
-            if self._stale_rows > HOLD_ROWS:
-                self._log_state = (1.0 - DECAY_ALPHA) * self._log_state + DECAY_ALPHA * log_baseline
+            if self._stale_rows > self.hold_rows:
+                self._log_state = (1.0 - self.decay_alpha) * self._log_state + self.decay_alpha * log_baseline
                 update = "decay_toward_baseline"
             else:
                 update = "hold"
@@ -343,4 +376,7 @@ class FootAnchor:
         return self._scale_state, composed, diagnostics
 
 
-__all__ = ["FOOT_ORDER", "GROUPS", "WINDOW", "FUSION_ALPHA", "RELEASE_CONFIG", "LEGACY_OBSERVATION_CLIP", "FootAnchor"]
+__all__ = [
+    "FOOT_ORDER", "GROUPS", "REFERENCE_FPS", "WINDOW", "FUSION_ALPHA", "RELEASE_CONFIG",
+    "LEGACY_OBSERVATION_CLIP", "frame_settings", "FootAnchor",
+]

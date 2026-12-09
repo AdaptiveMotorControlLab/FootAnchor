@@ -3,7 +3,7 @@
 import torch
 import torch.nn.functional as F
 
-from ..evaluation.metric_helpers import batch_compute_similarity_transform_torch
+from ..evaluation.metric_helpers import compute_similarity_transform
 from ..models.geometry import rotation_6d_to_matrix
 from ..models.hmr import camera_translation
 from .data import WARMUP_FRAMES
@@ -113,7 +113,7 @@ def validate(model, loader, device):
         true_vertices = select_scored(batch["vertices"]).to(device)
 
         total_mpjpe += float((predicted_joints - true_joints).norm(dim=-1).mean(dim=-1).double().sum()) * 1000
-        aligned = batch_compute_similarity_transform_torch(predicted_joints, true_joints)
+        aligned = compute_similarity_transform(predicted_joints, true_joints)
         total_pa += float((aligned - true_joints).norm(dim=-1).mean(dim=-1).double().sum()) * 1000
         total_pve += float((predicted_vertices - true_vertices).norm(dim=-1).mean(dim=-1).double().sum()) * 1000
         frames += len(predicted_joints)
